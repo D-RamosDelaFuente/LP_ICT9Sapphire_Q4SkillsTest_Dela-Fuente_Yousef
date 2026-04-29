@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Q4 Seatwork 1</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a12;
+      --card: #12121f;
+      --border: rgba(255,255,255,0.08);
+      --accent: #7c3aed;
+      --accent2: #a855f7;
+      --glow: rgba(124, 58, 237, 0.45);
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --input-bg: #1a1a2e;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      pointer-events: none;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 520px; height: 520px; background: #7c3aed; top: -120px; left: -120px; animation-delay: 0s; }
+    .orb-2 { width: 380px; height: 380px; background: #a855f7; bottom: -80px; right: -60px; animation-delay: -4s; }
+    .orb-3 { width: 260px; height: 260px; background: #4f46e5; top: 50%; left: 55%; animation-delay: -8s; }
+
+    @keyframes drift {
+      from { transform: translate(0,0); }
+      to   { transform: translate(30px,20px); }
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── PAGE SWITCHING ── */
+    #loginPage  { display: none; }
+    #homePage   { display: none; }
+    #loginPage.active {
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+    #homePage.active { display: block; }
+
+    /* ── LOGIN ── */
+    .wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 420px;
+      padding: 1.5rem;
+      animation: fadeUp 0.7s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 0 60px rgba(0,0,0,0.6), 0 0 0 1px var(--border);
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+    }
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent2), transparent);
+    }
+
+    .avatar-wrap { display: flex; justify-content: center; margin-bottom: 1.25rem; }
+    .avatar-ring {
+      width: 70px; height: 70px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 30px var(--glow);
+    }
+    .avatar-ring svg { width: 36px; height: 36px; fill: #fff; }
+
+    .avatar-ring-text {
+      width: 70px; height: 70px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 30px var(--glow);
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; color: #fff;
+    }
+
+    h1.title {
+      font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+      text-align: center;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      letter-spacing: -0.5px; margin-bottom: 0.25rem;
+    }
+    .subtitle { text-align: center; font-size: 0.85rem; color: var(--muted); margin-bottom: 2rem; }
+
+    .instructions-toggle {
+      background: rgba(124,58,237,0.12); border: 1px solid rgba(124,58,237,0.25);
+      border-radius: 10px; padding: 0.6rem 1rem; margin-bottom: 1.5rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.2s; user-select: none;
+    }
+    .instructions-toggle:hover { background: rgba(124,58,237,0.2); }
+    .instructions-toggle span { font-size: 0.82rem; font-weight: 500; color: var(--accent2); letter-spacing: 0.5px; }
+    .toggle-icon {
+      width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+      color: #fff; font-size: 0.7rem; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.3s;
+    }
+    .toggle-icon.open { transform: rotate(45deg); }
+
+    .instructions-box {
+      display: none; background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.9rem 1rem; font-size: 0.78rem; color: var(--muted);
+      margin-bottom: 1.5rem; line-height: 1.7;
+    }
+    .instructions-box.open { display: block; }
+    .instructions-box ul { padding-left: 1.1rem; }
+    .instructions-box li { margin-bottom: 0.3rem; }
+
+    .form-label {
+      font-size: 0.78rem; font-weight: 500; color: var(--muted);
+      letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 0.4rem;
+    }
+    .form-control {
+      background: var(--input-bg) !important; border: 1px solid var(--border) !important;
+      border-radius: 10px !important; color: var(--text) !important;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem; padding: 0.65rem 1rem !important;
+      transition: border-color 0.2s, box-shadow 0.2s !important;
+    }
+    .form-control::placeholder { color: #3a3a55 !important; }
+    .form-control:focus {
+      border-color: var(--accent2) !important;
+      box-shadow: 0 0 0 3px rgba(168,85,247,0.18) !important; outline: none !important;
+    }
+    .form-control:disabled { opacity: 0.45 !important; cursor: not-allowed !important; }
+
+    .form-check-label { font-size: 0.83rem; color: var(--muted); cursor: pointer; }
+    .form-check-input {
+      background-color: var(--input-bg) !important; border-color: var(--border) !important; cursor: pointer;
+    }
+    .form-check-input:checked { background-color: var(--accent) !important; border-color: var(--accent) !important; }
+
+    .stay-note { font-size: 0.73rem; color: #4f4f70; margin-top: 0.2rem; margin-left: 1.6rem; display: none; }
+    .stay-note.show { display: block; }
+
+    .btn-login {
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none;
+      border-radius: 10px; color: #fff; font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 0.95rem; letter-spacing: 0.5px; padding: 0.65rem 1.5rem; width: 100%;
+      cursor: pointer; transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+    }
+    .btn-login:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(124,58,237,0.55); }
+    .btn-login:active:not(:disabled) { transform: translateY(0); }
+    .btn-login:disabled {
+      background: linear-gradient(135deg, #3a3a55, #4a4a6a) !important;
+      cursor: not-allowed !important; opacity: 0.65 !important; box-shadow: none !important; transform: none !important;
+    }
+
+    .btn-cancel {
+      background: transparent; border: 1px solid var(--border); border-radius: 10px;
+      color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+      padding: 0.65rem 1.5rem; width: 100%; cursor: pointer; transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-cancel:hover { border-color: var(--danger); color: var(--danger); }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+    .forgot-link {
+      display: block; text-align: center; font-size: 0.82rem; color: var(--accent2);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .forgot-link:hover { color: #fff; text-decoration: underline; }
+
+    .attempt-bar {
+      display: none; border-radius: 10px; padding: 0.65rem 1rem; margin-bottom: 1rem;
+      font-size: 0.82rem; font-weight: 500; align-items: center; gap: 0.5rem;
+    }
+    .attempt-bar.show { display: flex; }
+    .attempt-bar.warning { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #f87171; }
+    .attempt-bar.locked  { background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.5); color: #f87171; }
+    .attempt-dots { display: flex; gap: 5px; margin-left: auto; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgba(239,68,68,0.5); background: transparent; transition: background 0.3s; }
+    .dot.used { background: #ef4444; border-color: #ef4444; }
+
+    .locked-msg { display: none; text-align: center; padding: 1rem 0 0.5rem; }
+    .locked-msg.show { display: block; }
+    .locked-msg .lock-big { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; }
+    .locked-msg p { font-size: 0.85rem; color: #f87171; font-weight: 500; }
+    .locked-msg small { font-size: 0.75rem; color: var(--muted); }
+
+    .sources { margin-top: 1.2rem; text-align: center; font-size: 0.73rem; color: #3a3a55; }
+    .sources a { color: #4a4a70; text-decoration: none; }
+    .sources a:hover { color: var(--accent2); }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake { animation: shake 0.4s ease; }
+
+    /* ── HOME / DASHBOARD ── */
+    .navbar-custom {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,18,0.85); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border); padding: 0.9rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .navbar-custom::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent2), transparent); opacity: 0.4;
+    }
+    .nav-brand {
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .nav-user { font-size: 0.83rem; color: var(--muted); }
+    .nav-user span { color: var(--text); font-weight: 500; }
+    .btn-nav-logout {
+      background: transparent; border: 1px solid var(--border); border-radius: 8px;
+      color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.83rem;
+      padding: 0.35rem 0.9rem; cursor: pointer; transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-nav-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+    .home-main {
+      position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 3rem 1.5rem;
+      animation: fadeUp 0.7s cubic-bezier(.22,1,.36,1) both;
+    }
+    .home-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+      padding: 2.5rem 2rem; box-shadow: 0 0 60px rgba(0,0,0,0.6), 0 0 0 1px var(--border);
+      backdrop-filter: blur(12px); position: relative; overflow: hidden;
+    }
+    .home-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent2), transparent);
+    }
+    h1.home-title {
+      font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; text-align: center;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      letter-spacing: -0.5px; margin-bottom: 0.25rem;
+    }
+    .online-badge { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-bottom: 2rem; }
+    .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulse 2s ease infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+    .online-badge span { font-size: 0.78rem; color: #10b981; }
+
+    .info-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.65rem 0; border-bottom: 1px solid var(--border); font-size: 0.85rem;
+    }
+    .info-row:last-of-type { border-bottom: none; }
+    .info-row .key { color: var(--muted); }
+    .info-row .val { color: var(--text); font-weight: 500; }
+
+    .btn-logout-main {
+      background: transparent; border: 1px solid var(--border); border-radius: 10px;
+      color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+      padding: 0.65rem 1.5rem; width: 100%; cursor: pointer; transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-logout-main:hover { border-color: var(--danger); color: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- ══════════════ LOGIN PAGE ══════════════ -->
+  <div id="loginPage">
+    <div class="wrapper">
+      <div class="login-card" id="loginCard">
+
+        <div class="avatar-wrap">
+          <div class="avatar-ring">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+            </svg>
+          </div>
+        </div>
+
+        <h1 class="title">Login</h1>
+        <p class="subtitle">Authenticate to continue</p>
+
+        <div class="instructions-toggle" onclick="toggleInstructions()">
+          <span>📋 &nbsp;How to use this form</span>
+          <div class="toggle-icon" id="toggleIcon">+</div>
+        </div>
+        <div class="instructions-box" id="instructionsBox">
+          <ul>
+            <li>Enter your <strong style="color:var(--text)">username</strong> and <strong style="color:var(--text)">password</strong> below.</li>
+            <li>Check <em>Stay logged in</em> to keep your session active.</li>
+            <li>Click <strong style="color:var(--text)">Login</strong> to authenticate.</li>
+            <li>Click <strong style="color:var(--text)">Cancel</strong> to clear the form.</li>
+            <li>Use the link below if you forgot your credentials.</li>
+            <li>You have <strong style="color:var(--text)">3 attempts</strong> before the form locks.</li>
+          </ul>
+        </div>
+
+        <div class="attempt-bar" id="attemptBar">
+          <span>⚠️</span>
+          <span id="attemptText"></span>
+          <div class="attempt-dots">
+            <div class="dot" id="dot1"></div>
+            <div class="dot" id="dot2"></div>
+            <div class="dot" id="dot3"></div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="username">Username</label>
+          <input type="text" class="form-control" id="username" placeholder="sampleuser67" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" class="form-control" id="password" placeholder="password123" />
+        </div>
+
+        <div class="mb-3">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="stayLoggedIn" onchange="toggleStayNote()" />
+            <label class="form-check-label" for="stayLoggedIn">Stay logged in</label>
+          </div>
+          <p class="stay-note" id="stayNote">✦ Your session will stay active on this device.</p>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-7">
+            <button class="btn-login" id="loginBtn" onclick="handleLogin()">Login</button>
+          </div>
+          <div class="col-5">
+            <button class="btn-cancel" onclick="handleCancel()">Cancel</button>
+          </div>
+        </div>
+
+        <div class="locked-msg" id="lockedMsg">
+          <span class="lock-big">🔒</span>
+          <p>Account temporarily locked.</p>
+          <small>You have used all 3 login attempts.</small>
+        </div>
+
+        <hr class="divider" />
+        <a href="#" class="forgot-link">Forgot username / password?</a>
+
+      </div>
+
+      <div class="sources">
+        Sources:&nbsp;
+        <a href="https://www.w3schools.com" target="_blank">w3schools.com</a> &nbsp;·&nbsp;
+        <a href="https://github.com" target="_blank">GitHub</a> &nbsp;·&nbsp;
+        <a href="https://getbootstrap.com" target="_blank">Bootstrap</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ HOME / DASHBOARD PAGE ══════════════ -->
+  <div id="homePage">
+
+    <div class="navbar-custom">
+      <div class="nav-brand">Dashboard</div>
+      <div class="nav-user">Logged in as&nbsp;<span id="navUser">—</span></div>
+      <button class="btn-nav-logout" onclick="handleLogout()">Logout</button>
+    </div>
+
+    <div class="home-main">
+      <div class="home-card">
+
+        <div class="avatar-wrap">
+          <div class="avatar-ring-text" id="avatarInitials">?</div>
+        </div>
+
+        <h1 class="home-title" id="welcomeTitle">Welcome back!</h1>
+        <p class="subtitle">You're successfully logged in.</p>
+
+        <div class="online-badge">
+          <div class="online-dot"></div>
+          <span>Session active</span>
+        </div>
+
+        <div class="info-row">
+          <span class="key">Username</span>
+          <span class="val" id="infoUser">—</span>
+        </div>
+        <div class="info-row">
+          <span class="key">Status</span>
+          <span class="val" style="color:#10b981;">Authenticated</span>
+        </div>
+        <div class="info-row">
+          <span class="key">Login time</span>
+          <span class="val" id="infoTime">—</span>
+        </div>
+
+        <hr class="divider" />
+        <button class="btn-logout-main" onclick="handleLogout()">Logout</button>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    var validUsername = "sampleuser67";
+    var validPassword = "password123";
+    var failedAttempts = 0;
+    var maxAttempts = 3;
+
+    // Start on the login page
+    showPage("login");
+
+    function showPage(page) {
+      document.getElementById("loginPage").classList.toggle("active", page === "login");
+      document.getElementById("homePage").classList.toggle("active", page === "home");
+    }
+
+    function handleLogin() {
+      if (failedAttempts >= maxAttempts) return;
+
+      var inputUser = document.getElementById("username").value.trim();
+      var inputPass = document.getElementById("password").value;
+
+      if (inputUser === validUsername && inputPass === validPassword) {
+        // Populate dashboard
+        var now = new Date();
+        document.getElementById("navUser").textContent = inputUser;
+        document.getElementById("infoUser").textContent = inputUser;
+        document.getElementById("welcomeTitle").textContent = "Welcome, " + inputUser + "!";
+        document.getElementById("avatarInitials").textContent =
+          inputUser.replace(/[^a-zA-Z]/g, "").substring(0, 2).toUpperCase() || "U";
+        document.getElementById("infoTime").textContent =
+          now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+        showPage("home");
+      } else {
+        failedAttempts++;
+        updateAttemptUI();
+        if (failedAttempts >= maxAttempts) {
+          window.alert("Too many failed attempts. Your login has been locked.");
+        } else {
+          window.alert("Incorrect username and/or password.");
+        }
+      }
+    }
+
+    function handleLogout() {
+      // Reset everything
+      failedAttempts = 0;
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+      document.getElementById("username").disabled = false;
+      document.getElementById("password").disabled = false;
+      document.getElementById("stayLoggedIn").checked = false;
+      document.getElementById("stayNote").classList.remove("show");
+      document.getElementById("loginBtn").disabled = false;
+      document.getElementById("attemptBar").classList.remove("show", "warning", "locked");
+      document.getElementById("lockedMsg").classList.remove("show");
+      document.getElementById("dot1").classList.remove("used");
+      document.getElementById("dot2").classList.remove("used");
+      document.getElementById("dot3").classList.remove("used");
+
+      showPage("login");
+    }
+
+    function handleCancel() {
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+      document.getElementById("stayLoggedIn").checked = false;
+      document.getElementById("stayNote").classList.remove("show");
+    }
+
+    function updateAttemptUI() {
+      var bar = document.getElementById("attemptBar");
+      var text = document.getElementById("attemptText");
+      var dots = [
+        document.getElementById("dot1"),
+        document.getElementById("dot2"),
+        document.getElementById("dot3")
+      ];
+      var btn = document.getElementById("loginBtn");
+      var lockedMsg = document.getElementById("lockedMsg");
+
+      bar.classList.add("show");
+
+      for (var i = 0; i < dots.length; i++) {
+        dots[i].classList.toggle("used", i < failedAttempts);
+      }
+
+      if (failedAttempts >= maxAttempts) {
+        bar.classList.remove("warning");
+        bar.classList.add("locked");
+        text.textContent = "Login locked — " + failedAttempts + " of " + maxAttempts + " attempts used.";
+        btn.disabled = true;
+        document.getElementById("username").disabled = true;
+        document.getElementById("password").disabled = true;
+        lockedMsg.classList.add("show");
+      } else {
+        bar.classList.remove("locked");
+        bar.classList.add("warning");
+        var remaining = maxAttempts - failedAttempts;
+        text.textContent = "Wrong credentials — " + failedAttempts + " of " + maxAttempts + " attempts used. " + remaining + " left.";
+      }
+
+      var card = document.getElementById("loginCard");
+      card.classList.remove("shake");
+      void card.offsetWidth;
+      card.classList.add("shake");
+      setTimeout(function() { card.classList.remove("shake"); }, 400);
+    }
+
+    function toggleInstructions() {
+      var box = document.getElementById("instructionsBox");
+      var icon = document.getElementById("toggleIcon");
+      var isOpen = box.classList.toggle("open");
+      icon.classList.toggle("open", isOpen);
+      icon.textContent = "+";
+    }
+
+    function toggleStayNote() {
+      var checked = document.getElementById("stayLoggedIn").checked;
+      document.getElementById("stayNote").classList.toggle("show", checked);
+    }
+  </script>
+
+</body>
+</html>
